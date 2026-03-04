@@ -1,6 +1,5 @@
 import { ReflowService } from "./reflow/reflow.service";
 import { scenarios } from "../data/scenarios";
-import { iso } from "./utils/date-utils";
 
 const service = new ReflowService();
 
@@ -12,9 +11,7 @@ for (const scenario of scenarios) {
 
   const result = service.reflow(scenario.input);
 
-  const totalDelay = result.changes
-    .map((c) => Math.max(0, c.deltaMinutes))
-    .reduce((a, b) => a + b, 0);
+  const totalDelay = result.changes.map((c) => Math.max(0, c.deltaMinutes)).reduce((a, b) => a + b, 0);
 
   console.log("\nChanges:");
   console.table(

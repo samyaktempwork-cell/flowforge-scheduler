@@ -2,14 +2,14 @@
   // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
     // File Layout
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
 
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "commonjs",
+    "module": "node16",
     "target": "es2021",
-    "types": [],
+    "types": ["node"],
     "lib": ["es2021", "dom"],
     // For nodejs:
     // "lib": ["esnext"],
@@ -36,7 +36,6 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
@@ -44,6 +43,7 @@
 
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "moduleResolution": "node10",
-  }
+    "moduleResolution": "node16",
+  },
+  "include": ["src/**/*", "cli/**/*", "tests/**/*", "data/**/*"]
 }

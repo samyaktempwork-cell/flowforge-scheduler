@@ -5,18 +5,22 @@
   "scripts": {
     "build": "tsc",
     "demo": "tsx src/index.ts",
-    "visualize": "tsx scripts/generate-visualization.ts",
+    "visualize": "tsx scripts/generate-visualization.ts && powershell -NoLogo -Command \"Start-Process ./visualization.html\"",
     "test": "vitest run",
-    "test:watch": "vitest watch"
+    "test:watch": "vitest watch",
+    "cli": "tsx cli/index.ts",
+    "cli:validate": "tsx cli/index.ts validate"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "luxon": "^3.7.2"
+    "luxon": "^3.7.2",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/luxon": "^3.7.1",
     "@types/node": "^25.3.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",

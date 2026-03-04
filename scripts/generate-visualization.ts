@@ -1,4 +1,4 @@
-import { writeFileSync } from "fs";
+﻿import { writeFileSync } from "fs";
 import { ReflowService } from "../src/reflow/reflow.service";
 import { scenarios } from "../data/scenarios";
 
@@ -7,19 +7,19 @@ const service = new ReflowService();
 const scenarioResults = scenarios.map((scenario) => {
   const result = service.reflow(scenario.input);
   const minStartMs = Math.min(
-    ...result.updatedWorkOrders.map((wo) => wo.scheduledStart.toMillis())
+    ...result.scheduledOrders.map((wo) => wo.scheduledStart.toMillis())
   );
   return {
     name: scenario.name,
     description: scenario.description,
     baseIso: new Date(minStartMs).toISOString(),
-    bars: result.updatedWorkOrders.map((wo) => ({
-      label: `${wo.data.workOrderNumber} (${wo.data.workCenterId})`,
+    bars: result.scheduledOrders.map((wo) => ({
+      label: `${wo.workOrder.workOrderNumber} (${wo.workOrder.workCenterId})`,
       startIso: wo.scheduledStart.toISO(),
       endIso: wo.scheduledEnd.toISO(),
       startMinutes: Math.round((wo.scheduledStart.toMillis() - minStartMs) / 60000),
       endMinutes: Math.round((wo.scheduledEnd.toMillis() - minStartMs) / 60000),
-      explanation: wo.scheduleExplanation.join(" "),
+      explanation: wo.explanation.join(" "),
     })),
   };
 });
@@ -30,17 +30,30 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <title>FlowForge Schedule Visualization</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
-    h1 { margin-bottom: 4px; }
-    .scenario { margin-bottom: 48px; padding: 16px; border: 1px solid #334155; border-radius: 12px; background: #111827; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
-    canvas { background: #0b1220; border-radius: 12px; padding: 12px; }
-    .desc { color: #94a3b8; margin-bottom: 12px; }
+    :root {
+      --bg: radial-gradient(circle at 20% 20%, #132033, #0d1524 60%), linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0));
+      --card: #0f172a;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #fbbf24;
+    }
+    body { font-family: 'Manrope', system-ui, sans-serif; margin: 24px; background: var(--bg); color: var(--ink); }
+    h1 { margin-bottom: 6px; letter-spacing: -0.02em; }
+    .intro { color: var(--muted); margin-bottom: 18px; max-width: 720px; }
+    .scenario { margin-bottom: 48px; padding: 18px 18px 12px 18px; border: 1px dashed rgba(255,255,255,0.08); border-radius: 14px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,0.28); position: relative; }
+    .scenario:before { content: "note to self"; font-family: 'Caveat', cursive; color: var(--accent); position: absolute; top: 10px; right: 16px; transform: rotate(-4deg); opacity: 0.8; }
+    canvas { background: #0b1220; border-radius: 12px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04); }
+    .desc { color: var(--muted); margin-bottom: 10px; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
   <h1>FlowForge Scheduler – Gantt View</h1>
-  <p class="desc">Quick visual of rescheduled work orders. Time axis in UTC. Hover a bar for explanations.</p>
+  <p class="intro">A quick, human-friendly peek at how work orders flow through the calendar. Time axis is UTC; hover bars for the story behind each shift.</p>
   <div id="container"></div>
   <script>
     const scenarioResults = ${JSON.stringify(scenarioResults, null, 2)};
@@ -148,9 +161,14 @@ const html = `<!DOCTYPE html>
         });
       }
     });
+
+    const footer = document.createElement('footer');
+    footer.textContent = "Built with care by FlowForge Scheduler. If something feels off, it probably is—drop a note.";
+    container.after(footer);
   </script>
 </body>
 </html>`;
 
 writeFileSync("visualization.html", html, { encoding: "utf-8" });
 console.log("Generated visualization.html. Open it in a browser to view the Gantt charts.");
+
